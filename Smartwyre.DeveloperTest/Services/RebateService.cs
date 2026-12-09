@@ -1,61 +1,41 @@
 ﻿using Smartwyre.DeveloperTest.Data;
+using Smartwyre.DeveloperTest.Incentives.IncentiveCalculators;
 using Smartwyre.DeveloperTest.Types;
 using System;
+using System.Collections.Generic;
+using System.Linq;
 
 namespace Smartwyre.DeveloperTest.Services;
 
-public class RebateService(IRebateDataStore rebateDataStore, IProductDataStore productDataStore) : IRebateService
+public class RebateService(IRebateDataStore rebateDataStore, IProductDataStore productDataStore, IEnumerable<IIncentiveCalculator> incentiveCalculators) : IRebateService
 {
-    private IRebateDataStore _rebateDataStore = rebateDataStore;
-    private IProductDataStore _productDataStore = productDataStore;
+    private readonly IRebateDataStore _rebateDataStore = rebateDataStore;
+    private readonly IProductDataStore _productDataStore = productDataStore;
+    // dictionary built once and readonly because incentive types are set for service lifetime
+    private readonly IReadOnlyDictionary<IncentiveType, IIncentiveCalculator> _incentiveCalculators = incentiveCalculators.ToDictionary(c => c.Type);
 
-    public CalculateRebateResult `Calculate(CalculateRebateRequest request)
+    public CalculateRebateResult Calculate(CalculateRebateRequest request)
     {
         Rebate rebate = _rebateDataStore.GetRebate(request.RebateIdentifier);
         Product product = _productDataStore.GetProduct(request.ProductIdentifier);
 
         if (rebate == null)
-            return CalculateRebateResult.Fail(RebateResultErrorType.RebateNotFound);
+            return CalculateRebateResult.Failure(RebateResultErrorType.RebateNotFound);
 
         if (product == null)
-            return CalculateRebateResult.Fail(RebateResultErrorType.ProductNotFound);
+            return CalculateRebateResult.Failure(RebateResultErrorType.ProductNotFound);
 
-        if (!product.SupportedIncentives.HasFlag(ToSupportedFlag(rebate.Incentive)))
-            return CalculateRebateResult.Fail(RebateResultErrorType.IncentiveTypeNotSupported);
+        if (!_incentiveCalculators.TryGetValue(rebate.Incentive, out var incentiveCalculator))
+            throw new InvalidOperationException($"No IIncentiveCalculator registered in DI for Incentive: {rebate.Incentive}");
 
-        if (!IsValidRebateForIncentiveType(rebate, product, request))
-            return CalculateRebateResult.Fail(RebateResultErrorType.InvalidRebateForIncentiveType);
+        if (!incentiveCalculator.IsSupportedBy(product))
+            return CalculateRebateResult.Failure(RebateResultErrorType.IncentiveTypeNotSupported);
 
-        var rebateAmount = CalculateRebateAmountForIncentiveType(rebate, product, request);
-        var storeRebateDataStore = new RebateDataStore();
-        storeRebateDataStore.StoreCalculationResult(rebate, rebateAmount);
+        if (!incentiveCalculator.TryCalculate(rebate, product, request, out var rebateAmount))
+            return CalculateRebateResult.Failure(RebateResultErrorType.InvalidRebateForIncentiveType);
 
-        return CalculateRebateResult.Complete();
+        _rebateDataStore.StoreCalculationResult(rebate, rebateAmount);
+
+        return CalculateRebateResult.Success(rebateAmount);
     }
-
-    private static decimal CalculateRebateAmountForIncentiveType(Rebate rebate, Product product, CalculateRebateRequest request) =>
-        rebate.Incentive switch
-        {
-            IncentiveType.FixedCashAmount => rebate.Amount,
-            IncentiveType.FixedRateRebate => product.Price * rebate.Percentage * request.Volume,
-            IncentiveType.AmountPerUom => rebate.Amount * request.Volume,
-            _ => throw new ArgumentOutOfRangeException(nameof(rebate), rebate.Incentive, "Unhandled incentive type")
-        };
-
-    private static bool IsValidRebateForIncentiveType(Rebate rebate, Product product, CalculateRebateRequest request) =>
-        rebate.Incentive switch
-        {
-            IncentiveType.FixedCashAmount => rebate.Amount > 0,
-            IncentiveType.FixedRateRebate => rebate.Percentage > 0 && product.Price > 0 && request.Volume > 0,
-            IncentiveType.AmountPerUom => rebate.Amount > 0 && request.Volume > 0,
-            _ => false
-        };
-
-    public static SupportedIncentiveType ToSupportedFlag(IncentiveType type) => type switch
-    {
-        IncentiveType.FixedRateRebate => SupportedIncentiveType.FixedRateRebate,
-        IncentiveType.AmountPerUom => SupportedIncentiveType.AmountPerUom,
-        IncentiveType.FixedCashAmount => SupportedIncentiveType.FixedCashAmount,
-        _ => throw new ArgumentOutOfRangeException(nameof(type))
-    };
 }
