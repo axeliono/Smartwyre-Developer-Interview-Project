@@ -10,8 +10,9 @@ public class RebateDataStore : IRebateDataStore
         return new Rebate();
     }
 
-    public void StoreCalculationResult(Rebate account, decimal rebateAmount)
+    public void StoreCalculationResult(RebateCalculation calculation)
     {
-        // Update account in database, code removed for brevity
+        // dbContext.RebateCalculation.Add(calculation);
+        // await dbContext.SaveChangesAsync(); --the method would need to be changed to async for this to work
     }
 }
