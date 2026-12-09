@@ -10,7 +10,7 @@ public class PromptedRebateDataStore : IRebateDataStore
 
     public Rebate GetRebate(string rebateIdentifier) => Rebate;
 
-    public void StoreCalculationResult(Rebate account, decimal rebateAmount)
+    public void StoreCalculationResult(RebateCalculation calculation)
     {
         // nothing to persist in the runner; the amount is shown from the result instead
     }

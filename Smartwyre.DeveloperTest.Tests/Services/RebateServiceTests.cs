@@ -133,6 +133,9 @@ public class RebateServiceTests
         // 10 price * 0.125 percentage * 15 volume
         Assert.Equal(18.75m, result.RebateAmount);
         //This probably would just be covered by integration tests for the database rather than here.
-        _mockRebateDataStore.Verify(x => x.StoreCalculationResult(rebate, 18.75m), Times.Once);
+        _mockRebateDataStore.Verify(x => x.StoreCalculationResult(It.Is<RebateCalculation>(c =>
+            c.RebateIdentifier == rebate.Identifier &&
+            c.IncentiveType == IncentiveType.FixedRateRebate &&
+            c.Amount == 18.75m)), Times.Once);
     }
 }
