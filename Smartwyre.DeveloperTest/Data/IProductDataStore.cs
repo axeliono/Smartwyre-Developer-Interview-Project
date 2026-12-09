@@ -1,9 +1,8 @@
 ﻿using Smartwyre.DeveloperTest.Types;
 
-namespace Smartwyre.DeveloperTest.Data
+namespace Smartwyre.DeveloperTest.Data;
+
+public interface IProductDataStore
 {
-    public interface IProductDataStore
-    {
-        Product GetProduct(string productId);
-    }
+    Product GetProduct(string productId);
 }

@@ -1,11 +1,10 @@
-﻿namespace Smartwyre.DeveloperTest.Types
+﻿namespace Smartwyre.DeveloperTest.Types;
+
+public enum RebateResultErrorType
 {
-    public enum RebateResultErrorType
-    {
-        RebateNotFound,
-        IncentiveTypeNotSupported,
-        NoAmountToRebate,
-        ProductNotFound,
-        InvalidRebateForIncentiveType,
-    }
+    RebateNotFound,
+    IncentiveTypeNotSupported,
+    NoAmountToRebate,
+    ProductNotFound,
+    InvalidRebateForIncentiveType,
 }

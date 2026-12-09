@@ -7,4 +7,4 @@ public class CalculateRebateRequest(string rebateIdentifier, string productIdent
     public string ProductIdentifier { get; set; } = productIdentifier;
 
     public decimal Volume { get; set; } = volume;
-}
+}
