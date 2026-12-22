@@ -1,5 +1,7 @@
 using Smartwyre.DeveloperTest.Data;
 using Smartwyre.DeveloperTest.Types;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace Smartwyre.DeveloperTest.Runner.Data;
 
@@ -8,9 +10,9 @@ public class PromptedRebateDataStore : IRebateDataStore
 {
     public Rebate Rebate { get; set; }
 
-    public Rebate GetRebate(string rebateIdentifier) => Rebate;
+    public Task<Rebate> GetRebateAsync(string rebateIdentifier, CancellationToken cancellationToken) => (Task<Rebate>)Task.CompletedTask;
 
-    public void StoreCalculationResult(RebateCalculation calculation)
+    public async Task StoreCalculationResultAsync(RebateCalculation calculation, CancellationToken cancellationToken)
     {
         // nothing to persist in the runner; the amount is shown from the result instead
     }

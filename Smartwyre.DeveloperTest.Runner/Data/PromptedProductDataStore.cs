@@ -1,5 +1,7 @@
 using Smartwyre.DeveloperTest.Data;
 using Smartwyre.DeveloperTest.Types;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace Smartwyre.DeveloperTest.Runner.Data;
 
@@ -8,5 +10,5 @@ public class PromptedProductDataStore : IProductDataStore
 {
     public Product Product { get; set; }
 
-    public Product GetProduct(string productId) => Product;
+    public Task<Product> GetProductAsync(string productId, CancellationToken cancellationToken) => (Task<Product>)Task.CompletedTask;
 }

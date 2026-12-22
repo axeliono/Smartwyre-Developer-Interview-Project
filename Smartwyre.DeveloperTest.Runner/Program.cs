@@ -1,4 +1,6 @@
 ﻿using System;
+using System.Threading;
+using System.Threading.Tasks;
 using Microsoft.Extensions.DependencyInjection;
 using Smartwyre.DeveloperTest.Data;
 using Smartwyre.DeveloperTest.Incentives.IncentiveCalculators;
@@ -10,7 +12,7 @@ namespace Smartwyre.DeveloperTest.Runner;
 
 class Program
 {
-    static void Main(string[] args)
+    static async Task Main(string[] args)
     {
         // the same store instances are registered for DI and filled in by the prompts,
         // so RebateService looks up exactly what was entered
@@ -19,7 +21,8 @@ class Program
 
         var services = new ServiceCollection();
         services.AddScoped<IRebateService, RebateService>();
-        services.AddSingleton<IRebateDataStore>(rebateStore);
+        services.AddSingleton<IRebateDataStore>(rebateStore); // probably shouldn't have done singleton as a normal store or dbcontext would be scoped. This case is no issue because
+        // it's not a real database
         services.AddSingleton<IProductDataStore>(productStore);
         //I decided to go with scanning over explict registration because the issues with explicit reg. seem to be to be less likely to be caught than issues with scanning.
         //scanning -> someone creates a new class that implements IIncentiveCalculators but for some reason doesn't use it, that's unlikely to be missed in review
@@ -36,7 +39,8 @@ class Program
 
             using var scope = provider.CreateScope();
             var rebateService = scope.ServiceProvider.GetRequiredService<IRebateService>();
-            var result = rebateService.Calculate(new CalculateRebateRequest(rebateStore.Rebate.Identifier, productStore.Product.Identifier, volume));
+            var request = new CalculateRebateRequest(rebateStore.Rebate.Identifier, productStore.Product.Identifier, volume);
+            var result = await rebateService.CalculateAsync(request, CancellationToken.None);
 
             Console.WriteLine(result.IsSuccess
                 ? $"Success. Rebate amount: {result.RebateAmount}"

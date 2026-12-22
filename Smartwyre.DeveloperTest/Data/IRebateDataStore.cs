@@ -1,9 +1,11 @@
 ﻿using Smartwyre.DeveloperTest.Types;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace Smartwyre.DeveloperTest.Data;
 
 public interface IRebateDataStore
 {
-    Rebate GetRebate(string rebateIdentifier);
-    void StoreCalculationResult(RebateCalculation calculation);
+    Task<Rebate?> GetRebateAsync(string rebateIdentifier, CancellationToken cancellationToken);
+    Task StoreCalculationResultAsync(RebateCalculation calculation, CancellationToken cancellationToken);
 }

@@ -16,4 +16,10 @@ public static class IncentiveCalculatorServiceCollectionExtensions
 
         return services;
     }
+    /*
+     * I used singleton on for service collection extension (for incentive calculator implementations) because all currenty have no dependencies and only take input and return output. 
+     * If there are future implementations that depend on a datastore or any other DI service then that will need to be refactored to use ServiceProviderOptions or make them all scoped 
+     * to prevent a captive dependency.
+ - Cons - May miscommunicate that all have state when only some do 
+     */
 }
