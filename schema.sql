@@ -26,6 +26,8 @@ CREATE TABLE products (
     CONSTRAINT chk_products_price CHECK (price >= 0)
 );
 
+create index ix_products_product_identifier on products(product_identifier);
+
 CREATE TABLE product_incentives(
     product_id bigint NOT NULL REFERENCES products (id) ON DELETE RESTRICT,
     product_incentive text NOT NULL REFERENCES incentive_types (incentive_name) ON DELETE RESTRICT,

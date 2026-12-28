@@ -1,13 +1,15 @@
-﻿namespace Smartwyre.DeveloperTest.Types;
+﻿using System;
+
+namespace Smartwyre.DeveloperTest.Types;
 
 public class Rebate
 {
-    public string Identifier { get; set; }
+    public Guid Identifier { get; set; }
     public IncentiveType Incentive { get; set; }
     public decimal Amount { get; set; }
     public decimal Percentage { get; set; }
 
-    public Rebate(string identifier, IncentiveType incentive, decimal amount, decimal percentage)//should be in primary constructor but this allows existing default constructor in datastore classes
+    public Rebate(Guid identifier, IncentiveType incentive, decimal amount, decimal percentage)//should be in primary constructor but this allows existing default constructor in datastore classes
     {
         Identifier = identifier;
         Incentive = incentive;

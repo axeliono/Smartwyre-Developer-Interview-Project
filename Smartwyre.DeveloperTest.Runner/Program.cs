@@ -56,7 +56,7 @@ class Program
         var amount = PromptDecimal("Rebate amount: ");
         var percentage = PromptDecimal("Rebate percentage (e.g. 0.1 for 10%): ");
 
-        return new Rebate(Guid.NewGuid().ToString(), incentive, amount, percentage);
+        return new Rebate(Guid.NewGuid(), incentive, amount, percentage);
     }
 
     static Product PromptProduct()
@@ -64,7 +64,7 @@ class Program
         var price = PromptDecimal("Product price: ");
         var supported = PromptEnum<SupportedIncentiveType>("Supported incentives, comma-separated (FixedRateRebate, AmountPerUom, FixedCashAmount): ");
 
-        return new Product(Guid.NewGuid().ToString(), price, "units", supported);
+        return new Product(Guid.NewGuid(), price, "units", supported);
     }
 
     static decimal PromptDecimal(string message)

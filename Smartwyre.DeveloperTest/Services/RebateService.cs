@@ -38,7 +38,7 @@ public class RebateService(IRebateDataStore rebateDataStore, IProductDataStore p
         if (!incentiveCalculator.TryCalculate(rebate, product, request, out var rebateAmount))
             return CalculateRebateResult.Failure(RebateResultErrorType.InvalidRebateForIncentiveType);
 
-        var calculation = new RebateCalculation(Guid.NewGuid().ToString(), rebate.Identifier, rebate.Incentive, rebateAmount);
+        var calculation = new RebateCalculation(Guid.NewGuid(), rebate.Identifier, rebate.Incentive, rebateAmount);
         await _rebateDataStore.StoreCalculationResultAsync(calculation, cancellationToken);
 
         return CalculateRebateResult.Success(calculation.Amount); //I suppose it would be likely the caller would want the model but since that's not currently the case I didn't add it.

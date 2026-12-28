@@ -1,10 +1,12 @@
-﻿namespace Smartwyre.DeveloperTest.Types;
+﻿using System;
 
-public class CalculateRebateRequest(string rebateIdentifier, string productIdentifier, decimal volume)
+namespace Smartwyre.DeveloperTest.Types;
+
+public class CalculateRebateRequest(Guid rebateIdentifier, Guid productIdentifier, decimal volume)
 {
-    public string RebateIdentifier { get; set; } = rebateIdentifier;
+    public Guid RebateIdentifier { get; set; } = rebateIdentifier;
 
-    public string ProductIdentifier { get; set; } = productIdentifier;
+    public Guid ProductIdentifier { get; set; } = productIdentifier;
 
     public decimal Volume { get; set; } = volume;
 }

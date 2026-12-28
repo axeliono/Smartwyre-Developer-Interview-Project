@@ -12,7 +12,7 @@ public class FixedRateRebateCalculatorTests
     [Fact]
     public void IsSupportedBy_ProductSupportsFixedRateRebate_True()
     {
-        Product product = new(Guid.NewGuid().ToString(), 10m, "tons", SupportedIncentiveType.FixedRateRebate | SupportedIncentiveType.AmountPerUom);
+        Product product = new(Guid.NewGuid(), 10m, "tons", SupportedIncentiveType.FixedRateRebate | SupportedIncentiveType.AmountPerUom);
 
         var result = _calculator.IsSupportedBy(product);
 
@@ -22,7 +22,7 @@ public class FixedRateRebateCalculatorTests
     [Fact]
     public void IsSupportedBy_ProductDoesNotSupportFixedRateRebate_False()
     {
-        Product product = new(Guid.NewGuid().ToString(), 10m, "tons", SupportedIncentiveType.AmountPerUom | SupportedIncentiveType.FixedCashAmount);
+        Product product = new(Guid.NewGuid(), 10m, "tons", SupportedIncentiveType.AmountPerUom | SupportedIncentiveType.FixedCashAmount);
 
         var result = _calculator.IsSupportedBy(product);
 
@@ -33,8 +33,8 @@ public class FixedRateRebateCalculatorTests
     public void TryCalculate_ZeroPercentage_FalseAndZeroRebateAmount()
     {
         // FixedRateRebate is valid when Rebate.Percentage > 0, Product.Price > 0 and Request.Volume > 0; this checks Rebate.Percentage = 0
-        Product product = new(Guid.NewGuid().ToString(), 10m, "tons", SupportedIncentiveType.FixedRateRebate);
-        Rebate rebate = new(Guid.NewGuid().ToString(), IncentiveType.FixedRateRebate, 100m, 0);
+        Product product = new(Guid.NewGuid(), 10m, "tons", SupportedIncentiveType.FixedRateRebate);
+        Rebate rebate = new(Guid.NewGuid(), IncentiveType.FixedRateRebate, 100m, 0);
 
         var request = new CalculateRebateRequest(rebate.Identifier, product.Identifier, 15m);
         var result = _calculator.TryCalculate(rebate, product, request, out var rebateAmount);
@@ -47,8 +47,8 @@ public class FixedRateRebateCalculatorTests
     public void TryCalculate_ZeroProductPrice_FalseAndZeroRebateAmount()
     {
         // FixedRateRebate is valid when Rebate.Percentage > 0, Product.Price > 0 and Request.Volume > 0; this checks Product.Price = 0
-        Product product = new(Guid.NewGuid().ToString(), 0, "tons", SupportedIncentiveType.FixedRateRebate);
-        Rebate rebate = new(Guid.NewGuid().ToString(), IncentiveType.FixedRateRebate, 100m, 0.125m);
+        Product product = new(Guid.NewGuid(), 0, "tons", SupportedIncentiveType.FixedRateRebate);
+        Rebate rebate = new(Guid.NewGuid(), IncentiveType.FixedRateRebate, 100m, 0.125m);
 
         var request = new CalculateRebateRequest(rebate.Identifier, product.Identifier, 15m);
         var result = _calculator.TryCalculate(rebate, product, request, out var rebateAmount);
@@ -61,8 +61,8 @@ public class FixedRateRebateCalculatorTests
     public void TryCalculate_ZeroVolume_FalseAndZeroRebateAmount()
     {
         // FixedRateRebate is valid when Rebate.Percentage > 0, Product.Price > 0 and Request.Volume > 0; this checks Request.Volume = 0
-        Product product = new(Guid.NewGuid().ToString(), 10m, "tons", SupportedIncentiveType.FixedRateRebate);
-        Rebate rebate = new(Guid.NewGuid().ToString(), IncentiveType.FixedRateRebate, 100m, 0.125m);
+        Product product = new(Guid.NewGuid(), 10m, "tons", SupportedIncentiveType.FixedRateRebate);
+        Rebate rebate = new(Guid.NewGuid(), IncentiveType.FixedRateRebate, 100m, 0.125m);
 
         var request = new CalculateRebateRequest(rebate.Identifier, product.Identifier, 0);
         var result = _calculator.TryCalculate(rebate, product, request, out var rebateAmount);
@@ -75,8 +75,8 @@ public class FixedRateRebateCalculatorTests
     public void TryCalculate_ValidRebate_TrueAndPriceTimesPercentageTimesVolume()
     {
         // Rebate.Amount is 0 to show FixedRateRebate ignores it
-        Product product = new(Guid.NewGuid().ToString(), 10m, "tons", SupportedIncentiveType.FixedRateRebate);
-        Rebate rebate = new(Guid.NewGuid().ToString(), IncentiveType.FixedRateRebate, 0, 0.125m);
+        Product product = new(Guid.NewGuid(), 10m, "tons", SupportedIncentiveType.FixedRateRebate);
+        Rebate rebate = new(Guid.NewGuid(), IncentiveType.FixedRateRebate, 0, 0.125m);
 
         var request = new CalculateRebateRequest(rebate.Identifier, product.Identifier, 15m);
         var result = _calculator.TryCalculate(rebate, product, request, out var rebateAmount);
