@@ -144,6 +144,7 @@ public class RebateServiceTests
         //This probably would just be covered by integration tests for the database rather than here.
         _mockRebateDataStore.Verify(x => x.StoreCalculationResultAsync(It.Is<RebateCalculation>(c =>
             c.RebateIdentifier == rebate.Identifier &&
+            c.ProductIdentifier == product.Identifier &&
             c.IncentiveType == IncentiveType.FixedRateRebate &&
             c.Amount == 18.75m), It.IsAny<CancellationToken>()), Times.Once);
     }
