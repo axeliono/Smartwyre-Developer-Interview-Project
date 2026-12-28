@@ -43,4 +43,6 @@ CREATE TABLE rebate_calculations(
     CONSTRAINT chk_rebate_calculations_amount CHECK (amount > 0)
 );
 
+CREATE INDEX ix_rebate_calculations_rebate_identifier on rebate_calculations (rebate_identifier);
+
 COMMIT;

@@ -1,7 +1,7 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 18
-VisualStudioVersion = 18.13.12503.80 stable
+VisualStudioVersion = 18.13.12503.80
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Smartwyre.DeveloperTest", "Smartwyre.DeveloperTest\Smartwyre.DeveloperTest.csproj", "{3C2F6F96-DEC3-4D9A-9AE2-1F9E8B2E4E83}"
 EndProject
@@ -18,6 +18,7 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "db", "db", "{8DDA46B0-B34A-
 	ProjectSection(SolutionItems) = preProject
 		schema.sql = schema.sql
 		seeds.sql = seeds.sql
+		seed_calculations.sql = seed_calculations.sql
 	EndProjectSection
 EndProject
 Global
