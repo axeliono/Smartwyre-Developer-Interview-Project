@@ -1,4 +1,5 @@
 ﻿using Smartwyre.DeveloperTest.Types;
+using System.Linq;
 
 namespace Smartwyre.DeveloperTest.Incentives.IncentiveCalculators;
 
@@ -16,10 +17,5 @@ public class AmountPerUomCalculator : IIncentiveCalculator
         }
 
         return false;
-    }
-
-    public bool IsSupportedBy(Product product)
-    {
-        return product.SupportedIncentives.HasFlag(SupportedIncentiveType.AmountPerUom);
     }
 }

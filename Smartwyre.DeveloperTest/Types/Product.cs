@@ -1,23 +1,19 @@
 ﻿using System;
+using System.Collections.Generic;
+using System.Linq;
 
 namespace Smartwyre.DeveloperTest.Types;
 
-public class Product
+public class Product(Guid identifier, decimal price, string uom)
 {
-    public int Id { get; set; }
-    public Guid Identifier { get; set; }
-    public decimal Price { get; set; }
-    public string Uom { get; set; }
-    public SupportedIncentiveType SupportedIncentives { get; set; }
+    public long Id { get; set; }
+    public Guid Identifier { get; set; } = identifier;
+    public decimal Price { get; set; } = price;
+    public string Uom { get; set; } = uom;
+    public List<ProductIncentive> SupportedIncentives { get; set; } = [];
 
-    public Product(Guid identifier, decimal price, string uom, SupportedIncentiveType supportedIncentives) //should be in primary constructor but this allows keeping default constructor in datastore classes
+    public bool Supports(IncentiveType incentiveType)
     {
-        Id = Random.Shared.Next(1, 100); //represents autogeneration from database insertion
-        Identifier = identifier;
-        Price = price;
-        Uom = uom;
-        SupportedIncentives = supportedIncentives;
+        return SupportedIncentives.Any(x => x.IncentiveType == incentiveType);
     }
-
-    public Product() { } //purely to prevent the need to use parameterized constructor in datastore classes, would not normally use along with parameterized
 }

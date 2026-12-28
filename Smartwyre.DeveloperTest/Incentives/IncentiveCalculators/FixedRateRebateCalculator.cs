@@ -17,9 +17,4 @@ public class FixedRateRebateCalculator : IIncentiveCalculator
 
         return false;
     }
-
-    public bool IsSupportedBy(Product product)
-    {
-        return product.SupportedIncentives.HasFlag(SupportedIncentiveType.FixedRateRebate);
-    }
 }

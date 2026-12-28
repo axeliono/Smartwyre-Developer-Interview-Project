@@ -28,7 +28,7 @@ public class RebateServiceTests
     public async Task CalculateRebateResult_NullRebate_RebateNotFoundErrorTypeResult()
     {
         var cancellationToken = new CancellationToken();
-        var product = new Product(Guid.NewGuid(), 10m, "eaches", SupportedIncentiveType.AmountPerUom | SupportedIncentiveType.FixedCashAmount);
+        var product = new Product(Guid.NewGuid(), 10m, "eaches") { SupportedIncentives = { new(IncentiveType.AmountPerUom), new(IncentiveType.FixedCashAmount) } };
         _mockRebateDataStore.Setup(x => x.GetRebateAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>())).Returns(Task.FromResult<Rebate>(null));
         _mockProductDataStore.Setup(x => x.GetProductAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>())).Returns(Task.FromResult<Product>(product));
 
@@ -62,7 +62,7 @@ public class RebateServiceTests
         var cancellationToken = new CancellationToken();
         // a missing calculator is a registration mistake, not a business failure, so it throws instead of returning an error
         var service = new RebateService(_mockRebateDataStore.Object, _mockProductDataStore.Object, []);
-        Product product = new(Guid.NewGuid(), 10m, "tons", SupportedIncentiveType.FixedCashAmount);
+        Product product = new(Guid.NewGuid(), 10m, "tons") { SupportedIncentives = { new(IncentiveType.FixedCashAmount) } };
         Rebate rebate = new(Guid.NewGuid(), IncentiveType.FixedCashAmount, 100m, 0);
         _mockRebateDataStore.Setup(x => x.GetRebateAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>())).Returns(Task.FromResult<Rebate>(rebate));
         _mockProductDataStore.Setup(x => x.GetProductAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>())).Returns(Task.FromResult<Product>(product));
@@ -76,7 +76,7 @@ public class RebateServiceTests
     public async Task CalculateRebateResult_ProductWithUnsupportedIncentive_IncentiveTypeNotSupportedErrorTypeResult()
     {
         var cancellationToken = new CancellationToken();
-        Product product = new(Guid.NewGuid(), 10m, "tons", SupportedIncentiveType.AmountPerUom | SupportedIncentiveType.FixedCashAmount);
+        Product product = new(Guid.NewGuid(), 10m, "tons") { SupportedIncentives = { new(IncentiveType.AmountPerUom), new(IncentiveType.FixedCashAmount) } };
         Rebate rebate = new(Guid.NewGuid(), IncentiveType.FixedRateRebate, 100m, 0.125m);
         _mockRebateDataStore.Setup(x => x.GetRebateAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>())).Returns(Task.FromResult<Rebate>(rebate));
         _mockProductDataStore.Setup(x => x.GetProductAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>())).Returns(Task.FromResult<Product>(product));
@@ -94,7 +94,7 @@ public class RebateServiceTests
     {
         var cancellationToken = new CancellationToken();
         // both checks would fail; the support check runs first, so its error is the one returned
-        Product product = new(Guid.NewGuid(), 10m, "tons", SupportedIncentiveType.AmountPerUom);
+        Product product = new(Guid.NewGuid(), 10m, "tons") { SupportedIncentives = { new(IncentiveType.AmountPerUom) } };
         Rebate rebate = new(Guid.NewGuid(), IncentiveType.FixedCashAmount, 0, 0);
         _mockRebateDataStore.Setup(x => x.GetRebateAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>())).Returns(Task.FromResult<Rebate>(rebate));
         _mockProductDataStore.Setup(x => x.GetProductAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>())).Returns(Task.FromResult<Product>(product));
@@ -112,7 +112,7 @@ public class RebateServiceTests
     {
         var cancellationToken = new CancellationToken();
         // FixedCashAmount is valid when Rebate.Amount > 0; this checks Rebate.Amount = 0
-        Product product = new(Guid.NewGuid(), 10m, "tons", SupportedIncentiveType.FixedCashAmount);
+        Product product = new(Guid.NewGuid(), 10m, "tons") { SupportedIncentives = { new(IncentiveType.FixedCashAmount) } };
         Rebate rebate = new(Guid.NewGuid(), IncentiveType.FixedCashAmount, 0, 0.125m);
         _mockRebateDataStore.Setup(x => x.GetRebateAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>())).Returns(Task.FromResult<Rebate>(rebate));
         _mockProductDataStore.Setup(x => x.GetProductAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>())).Returns(Task.FromResult<Product>(product));
@@ -129,7 +129,7 @@ public class RebateServiceTests
     public async Task CalculateRebateResult_ValidRebate_SuccessResult()
     {
         var cancellationToken = new CancellationToken();
-        Product product = new(Guid.NewGuid(), 10m, "tons", SupportedIncentiveType.FixedRateRebate);
+        Product product = new(Guid.NewGuid(), 10m, "tons") { SupportedIncentives = { new(IncentiveType.FixedRateRebate) } };
         Rebate rebate = new(Guid.NewGuid(), IncentiveType.FixedRateRebate, 0, 0.125m);
         _mockRebateDataStore.Setup(x => x.GetRebateAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>())).Returns(Task.FromResult<Rebate>(rebate));
         _mockProductDataStore.Setup(x => x.GetProductAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>())).Returns(Task.FromResult<Product>(product));
