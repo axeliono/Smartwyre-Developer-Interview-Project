@@ -1,17 +1,19 @@
-﻿using Smartwyre.DeveloperTest.Types;
+﻿using Microsoft.EntityFrameworkCore;
+using Smartwyre.DeveloperTest.Types;
 using System;
 using System.Threading;
 using System.Threading.Tasks;
 
 namespace Smartwyre.DeveloperTest.Data;
 
-public class RebateDataStore : IRebateDataStore
+public class RebateDataStore(AppDbContext dbContext) : IRebateDataStore
 {
-    public Task<Rebate?> GetRebateAsync(Guid rebateIdentifier, CancellationToken cancellationToken)
+    public async Task<Rebate?> GetRebateAsync(Guid rebateIdentifier, CancellationToken cancellationToken)
     {
-        // Access database to retrieve account, code removed for brevity 
-        var rebate = new Rebate();
-        return Task.FromResult<Rebate?>(rebate);
+        return await dbContext.Rebates
+            .AsNoTracking()
+            .FirstOrDefaultAsync(x => x.Identifier == rebateIdentifier, cancellationToken);
+        
     }
 
     public async Task StoreCalculationResultAsync(RebateCalculation calculation, CancellationToken cancellationToken)

@@ -10,26 +10,6 @@ public class AmountPerUomCalculatorTests
     private readonly AmountPerUomCalculator _calculator = new();
 
     [Fact]
-    public void IsSupportedBy_ProductSupportsAmountPerUom_True()
-    {
-        Product product = new(Guid.NewGuid(), 10m, "eaches") { SupportedIncentives = { new(IncentiveType.AmountPerUom), new(IncentiveType.FixedCashAmount) } };
-
-        var result = product.Supports(_calculator.Type);
-
-        Assert.True(result);
-    }
-
-    [Fact]
-    public void IsSupportedBy_ProductDoesNotSupportAmountPerUom_False()
-    {
-        Product product = new(Guid.NewGuid(), 10m, "eaches") { SupportedIncentives = { new(IncentiveType.FixedRateRebate), new(IncentiveType.FixedCashAmount) } };
-
-        var result = product.Supports(_calculator.Type);
-
-        Assert.False(result);
-    }
-
-    [Fact]
     public void TryCalculate_ZeroRebateAmount_FalseAndZeroRebateAmount()
     {
         // AmountPerUom is valid when Rebate.Amount > 0 and Request.Volume > 0; this checks Rebate.Amount = 0

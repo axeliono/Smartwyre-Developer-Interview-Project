@@ -1,7 +1,7 @@
 BEGIN;
 
 CREATE TABLE incentive_types(
-    incentive_name text PRIMARY KEY
+    incentive_type text PRIMARY KEY
 );
 
 CREATE TABLE units_of_measure(
@@ -11,7 +11,7 @@ CREATE TABLE units_of_measure(
 CREATE TABLE rebates (
     id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     rebate_identifier uuid NOT NULL DEFAULT uuidv7() UNIQUE,
-    incentive_type TEXT NOT NULL REFERENCES incentive_types (incentive_name) ON DELETE RESTRICT,
+    incentive_type TEXT NOT NULL REFERENCES incentive_types (incentive_type) ON DELETE RESTRICT,
     amount numeric NOT NULL,
     percentage numeric NOT NULL,
     CONSTRAINT chk_rebates_amount CHECK (amount >= 0),
@@ -30,8 +30,8 @@ create index ix_products_product_identifier on products(product_identifier);
 
 CREATE TABLE product_incentives(
     product_id bigint NOT NULL REFERENCES products (id) ON DELETE RESTRICT,
-    product_incentive text NOT NULL REFERENCES incentive_types (incentive_name) ON DELETE RESTRICT,
-    PRIMARY KEY (product_id, product_incentive)
+    incentive_type text NOT NULL REFERENCES incentive_types (incentive_type) ON DELETE RESTRICT,
+    PRIMARY KEY (product_id, incentive_type)
 );
 
 CREATE TABLE rebate_calculations(
@@ -39,7 +39,7 @@ CREATE TABLE rebate_calculations(
     rebate_calculation_identifier uuid not null default uuidv7() UNIQUE,
     rebate_identifier uuid NOT NULL references rebates(rebate_identifier) ON DELETE RESTRICT,
     product_identifier uuid NOT NULL REFERENCES products(product_identifier) ON DELETE RESTRICT,
-    rebate_calculation_incentive text not null references incentive_types(incentive_name) ON DELETE RESTRICT,
+    incentive_type text not null references incentive_types(incentive_type) ON DELETE RESTRICT,
     amount numeric not null,
     created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     CONSTRAINT chk_rebate_calculations_amount CHECK (amount > 0)

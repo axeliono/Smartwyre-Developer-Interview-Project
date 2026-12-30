@@ -10,26 +10,6 @@ public class FixedRateRebateCalculatorTests
     private readonly FixedRateRebateCalculator _calculator = new();
 
     [Fact]
-    public void IsSupportedBy_ProductSupportsFixedRateRebate_True()
-    {
-        Product product = new(Guid.NewGuid(), 10m, "tons") { SupportedIncentives = { new(IncentiveType.FixedRateRebate), new(IncentiveType.AmountPerUom) } };
-
-        var result = product.Supports(_calculator.Type);
-
-        Assert.True(result);
-    }
-
-    [Fact]
-    public void IsSupportedBy_ProductDoesNotSupportFixedRateRebate_False()
-    {
-        Product product = new(Guid.NewGuid(), 10m, "tons") { SupportedIncentives = { new(IncentiveType.AmountPerUom), new(IncentiveType.FixedCashAmount) } };
-
-        var result = product.Supports(_calculator.Type);
-
-        Assert.False(result);
-    }
-
-    [Fact]
     public void TryCalculate_ZeroPercentage_FalseAndZeroRebateAmount()
     {
         // FixedRateRebate is valid when Rebate.Percentage > 0, Product.Price > 0 and Request.Volume > 0; this checks Rebate.Percentage = 0

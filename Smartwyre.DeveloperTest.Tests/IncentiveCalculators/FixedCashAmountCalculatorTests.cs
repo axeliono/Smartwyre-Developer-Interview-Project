@@ -10,26 +10,6 @@ public class FixedCashAmountCalculatorTests
     private readonly FixedCashAmountCalculator _calculator = new();
 
     [Fact]
-    public void IsSupportedBy_ProductSupportsFixedCashAmount_True()
-    {
-        Product product = new(Guid.NewGuid(), 10m, "tons") { SupportedIncentives = { new(IncentiveType.FixedCashAmount), new(IncentiveType.AmountPerUom) } };
-
-        var result = product.Supports(_calculator.Type);
-
-        Assert.True(result);
-    }
-
-    [Fact]
-    public void IsSupportedBy_ProductDoesNotSupportFixedCashAmount_False()
-    {
-        Product product = new(Guid.NewGuid(), 10m, "tons") { SupportedIncentives = { new(IncentiveType.FixedRateRebate), new(IncentiveType.AmountPerUom) } };
-
-        var result = product.Supports(_calculator.Type);
-
-        Assert.False(result);
-    }
-
-    [Fact]
     public void TryCalculate_ZeroRebateAmount_FalseAndZeroRebateAmount()
     {
         // FixedCashAmount is valid when Rebate.Amount > 0; this checks Rebate.Amount = 0

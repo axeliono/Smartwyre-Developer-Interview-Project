@@ -29,16 +29,16 @@ public class RebateService(IRebateDataStore rebateDataStore, IProductDataStore p
         if (product == null)
             return CalculateRebateResult.Failure(RebateResultErrorType.ProductNotFound);
 
-        if (!_incentiveCalculators.TryGetValue(rebate.Incentive, out var incentiveCalculator))
-            throw new InvalidOperationException($"No IIncentiveCalculator registered in DI for Incentive: {rebate.Incentive}");
+        if (!_incentiveCalculators.TryGetValue(rebate.IncentiveType, out var incentiveCalculator))
+            throw new InvalidOperationException($"No IIncentiveCalculator registered in DI for Incentive: {rebate.IncentiveType}");
 
-        if (!product.Supports(rebate.Incentive))
+        if (!product.Supports(rebate.IncentiveType))
             return CalculateRebateResult.Failure(RebateResultErrorType.IncentiveTypeNotSupported);
 
         if (!incentiveCalculator.TryCalculate(rebate, product, request, out var rebateAmount))
             return CalculateRebateResult.Failure(RebateResultErrorType.InvalidRebateForIncentiveType);
 
-        var calculation = new RebateCalculation(Guid.NewGuid(), rebate.Identifier, product.Identifier, rebate.Incentive, rebateAmount);
+        var calculation = new RebateCalculation(Guid.NewGuid(), rebate.Identifier, product.Identifier, rebate.IncentiveType, rebateAmount);
         await _rebateDataStore.StoreCalculationResultAsync(calculation, cancellationToken);
 
         return CalculateRebateResult.Success(calculation.Amount); //I suppose it would be likely the caller would want the model but since that's not currently the case I didn't add it.
